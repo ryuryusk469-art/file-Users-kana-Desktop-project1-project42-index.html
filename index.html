@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JLPT N5 Grammar & Vocabulary Quiz</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            padding: 30px;
+            width: 90%;
+            max-width: 520px;
+            text-align: center;
+        }
+        .progress {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .sentence-box {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .sentence {
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            line-height: 1.8;
+            text-align: left;
+        }
+        .btn-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .choice-btn {
+            padding: 14px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            padding-left: 20px;
+        }
+        .choice-btn:hover {
+            background-color: #edf2f7;
+            border-color: #cbd5e1;
+        }
+        
+        /* 正解・不正解のパネル */
+        .result-panel {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            text-align: left;
+        }
+        .correct {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+        .incorrect {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        .explanation {
+            margin-top: 10px;
+            font-size: 1rem;
+            line-height: 1.6;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .next-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #2d3748;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .next-btn:hover {
+            background-color: #1a202c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="progress" id="progress">Question 1 / 7</div>
+    
+    <div class="sentence-box">
+        <div class="sentence" id="sentence-display">れんしゅう (   ) します。</div>
+    </div>
+    
+    <div class="btn-container" id="btn-container">
+        <!-- ボタンがJavaScriptで自動生成されます -->
+    </div>
+
+    <div class="result-panel" id="result-panel">
+        <div class="result-title" id="result-title">正解！ 🎉</div>
+        <div class="explanation" id="explanation-display">
+            <!-- ここに解説が入ります -->
+        </div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question ➔</button>
+    </div>
+</div>
+
+<script>
+    // 新しく作成したN5レベルの7問
+    const quizData = [
+        {
+            sentence: "あそこ（  ） たなかさんが います。",
+            choices: ["a) を", "b) に", "c) で", "d) へ"],
+            correctIndex: 1, // b
+            english: "Mr. Tanaka is over there.",
+            explanation: "<b>こたえ: b) に</b><br>存在を表す「います/あります」の前は、場所の助詞<b>「に」</b>を使います。"
+        },
+        {
+            sentence: "きのうは しごとを （  ）。",
+            choices: ["a) しました", "b) します", "c) しません", "d) する"],
+            correctIndex: 0, // a
+            english: "I worked yesterday.",
+            explanation: "<b>こたえ: a) しました</b><br>「きのう（Yesterday）」の話なので、動詞の過去形<b>「しました」</b>が入ります。"
+        },
+        {
+            sentence: "つくえの （  ） ノートが あります。",
+            choices: ["a) そば", "b) うしろ", "c) うえ", "d) なか"],
+            correctIndex: 2, // c
+            english: "There is a notebook on the desk.",
+            explanation: "<b>こたえ: c) うえ</b><br>ノートが置いてある場所として一番自然なのは、机の<b>「うえ（On）」</b>です。"
+        },
+        {
+            sentence: "あつい ですから、まどを （  ） ください。",
+            choices: ["a) しめて", "b) あけて", "c) つけて", "d) けして"],
+            correctIndex: 1, // b
+            english: "It's hot, so please open the window.",
+            explanation: "<b>こたえ: b) あけて</b><br>「あつい（Hot）」ので、窓を<b>「あけて（Open）」</b>くださいと言います。（しめて＝Close）"
+        },
+        {
+            sentence: "きっさてんで コーヒーを ２（  ） のみました。",
+            choices: ["a) だい", "b) さつ", "c) まい", "d) はい"],
+            correctIndex: 3, // d
+            english: "I drank two cups of coffee at the cafe.",
+            explanation: "<b>こたえ: d) はい</b><br>コップやカップに入った飲み物を数えるときは<b>「〜はい（〜杯）」</b>を使います。（2杯＝にはい）"
+        },
+        {
+            sentence: "おなかが 痛いです（  ）、病院へ 行きます。",
+            choices: ["a) から", "b) まで", "c) より", "d) ながら"],
+            correctIndex: 0, // a
+            english: "My stomach hurts, so I will go to the hospital.",
+            explanation: "<b>こたえ: a) から</b><br>「おなかが痛い」という【理由】を表すので、後ろに<b>「から（Because / So）」</b>を繋げます。"
+        },
+        {
+            sentence: "デパートへ 服を （  ） に 行きます。",
+            choices: ["a) かう", "b) かって", "c) かい", "d) かいました"],
+            correctIndex: 2, // c
+            english: "I'm going to the department store to buy clothes.",
+            explanation: "<b>こたえ: c) かい</b><br>「〜に行きます（目的）」の形は、動詞の「ます形」から「ます」を取った形（連用形）を入れます。（かい ＋ に行きます）"
+        }
+    ];
+
+    let currentIdx = 0;
+
+    function loadQuiz() {
+        const data = quizData[currentIdx];
+        
+        document.getElementById("progress").innerText = `Question ${currentIdx + 1} / ${quizData.length}`;
+        document.getElementById("sentence-display").innerHTML = data.sentence;
+        document.getElementById("result-panel").style.display = "none";
+        
+        const btnContainer = document.getElementById("btn-container");
+        btnContainer.innerHTML = "";
+        
+        data.choices.forEach((choice, index) => {
+            const button = document.createElement("button");
+            button.className = "choice-btn";
+            button.innerText = choice;
+            button.onclick = () => checkAnswer(index);
+            btnContainer.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        const data = quizData[currentIdx];
+        const resultPanel = document.getElementById("result-panel");
+        const resultTitle = document.getElementById("result-title");
+        
+        const buttons = document.querySelectorAll(".choice-btn");
+        buttons.forEach(btn => btn.disabled = true);
+
+        if (selectedIndex === data.correctIndex) {
+            resultPanel.className = "result-panel correct";
+            resultTitle.innerText = "正解！ Correct! 🎉";
+        } else {
+            resultPanel.className = "result-panel incorrect";
+            resultTitle.innerText = "ざんねん！ Incorrect... 💡";
+        }
+
+        document.getElementById("explanation-display").innerHTML = `
+            <strong>Meaning:</strong> <i>${data.english}</i><br><br>
+            ${data.explanation}
+        `;
+        resultPanel.style.display = "block";
+
+        if (currentIdx === quizData.length - 1) {
+            document.getElementById("next-btn").innerText = "もう一度やる (Restart) ↺";
+        } else {
+            document.getElementById("next-btn").innerText = "次の問題 (Next) ➔";
+        }
+    }
+
+    function nextQuestion() {
+        if (currentIdx === quizData.length - 1) {
+            currentIdx = 0;
+        } else {
+            currentIdx++;
+        }
+        loadQuiz();
+    }
+
+    loadQuiz();
+</script>
+
+</body>
+</html>
